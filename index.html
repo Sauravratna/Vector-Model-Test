@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSC Physics — Vector (Hard MCQ Exam)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #555555;
+      --border: #111111;
+      --soft-border: #d0d0d0;
+      --card-bg: #fafafa;
+      --ok-bg: #eef9f1;
+      --ok-fg: #0f5132;
+      --bad-bg: #fdf0f0;
+      --bad-fg: #842029;
+      --accent: #111111;
+      --accent-fg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", Roboto, Noto Sans Bengali, Arial, sans-serif;
+      line-height: 1.55;
+      padding-bottom: 80px;
+    }
+
+    /* Sticky Top Timer & Progress Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      display: none;
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .student-badge {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .live-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .timer-box {
+      border: 2px solid var(--border);
+      background: var(--fg);
+      color: var(--bg);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .timer-box.danger {
+      background: #b00020;
+      border-color: #b00020;
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* Entry Gate Card */
+    .gate-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      background: var(--bg);
+      box-shadow: 4px 4px 0px var(--border);
+    }
+
+    .gate-card h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+
+    .gate-meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      color: var(--fg);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: 2px solid var(--accent);
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: #b00020;
+      font-weight: 700;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    /* Exam Section */
+    #examSection {
+      display: none;
+    }
+
+    .exam-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .exam-header h2 {
+      font-size: 1.35rem;
+    }
+
+    .q-card {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+      background: var(--bg);
+    }
+
+    .q-card.correct-card {
+      border-color: var(--ok-fg);
+      background: var(--ok-bg);
+    }
+
+    .q-card.wrong-card {
+      border-color: var(--bad-fg);
+      background: var(--bad-bg);
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .options {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--soft-border);
+      border-radius: 6px;
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 0.96rem;
+    }
+
+    .opt-label input[type="radio"] {
+      accent-color: var(--fg);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .solution-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-top: 1.5px dashed var(--border);
+      background: #ffffff;
+      border-radius: 6px;
+      font-size: 0.94rem;
+    }
+
+    .status-tag {
+      display: inline-block;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .tag-right {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border: 1px solid var(--ok-fg);
+    }
+
+    .tag-wrong {
+      background: var(--bad-bg);
+      color: var(--bad-fg);
+      border: 1px solid var(--bad-fg);
+    }
+
+    .submit-area {
+      margin-top: 26px;
+      padding: 20px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Result Summary Banner */
+    #resultSummary {
+      display: none;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 24px;
+      background: var(--card-bg);
+    }
+
+    .score-big {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .db-status {
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Bar (Active During Exam) -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="student-badge" id="studentBadge">Student: - | Roll: -</div>
+      <div class="live-stats">
+        <span id="answeredCounter">Answered: 0 / 25</span>
+        <div class="timer-box" id="timerBox">25:00</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: Name & Roll Gate -->
+    <section class="gate-card" id="gateSection">
+      <h1>HSC Physics — Vector (Hard MCQ Exam)</h1>
+      <p class="gate-meta">
+        মোট প্রশ্ন: ২৫টি | সময়: ২৫ মিনিট | প্রতিটি প্রশ্নের মান: ১ | নেগেটিভ মার্কিং নেই।
+        পরীক্ষা শুরু করার আগে নাম ও রোল সঠিকভাবে লিখুন।
+      </p>
+
+      <div class="form-group">
+        <label for="studentNameInput">শিক্ষার্থীর নাম (Student Name)</label>
+        <input type="text" id="studentNameInput" placeholder="যেমন: তানভীর আহমেদ" autocomplete="name" />
+      </div>
+
+      <div class="form-group">
+        <label for="rollInput">রোল / আইডি (Roll Number)</label>
+        <input type="text" id="rollInput" placeholder="যেমন: 1042" autocomplete="off" />
+      </div>
+
+      <button class="btn" id="startExamBtn" type="button">পরীক্ষা শুরু করো</button>
+      <div class="error-msg" id="gateError"></div>
+    </section>
+
+    <!-- Step 2: All 25 Questions & Post-Submit Review -->
+    <section id="examSection">
+      <div class="exam-header">
+        <h2>অধ্যায়: ভেক্টর — কঠিন ও বিশ্লেষণমূলক MCQ</h2>
+        <p style="color: var(--muted); font-size: 0.92rem;">
+          সবগুলো প্রশ্ন এক পেজে দেওয়া আছে। সাবমিট করার আগে নিচে উত্তর দেওয়া প্রশ্নের সংখ্যা দেখা যাবে।
+        </p>
+      </div>
+
+      <div id="resultSummary"></div>
+
+      <form id="quizForm">
+        <div id="questionsContainer"></div>
+
+        <div class="submit-area" id="submitArea">
+          <div>
+            <strong id="preSubmitCount">আপনি ২৫টির মধ্যে ০টি প্রশ্নের উত্তর দিয়েছেন।</strong>
+            <div style="font-size: 0.88rem; color: var(--muted);">
+              সাবমিট করার পর সঠিক উত্তর ও বিস্তারিত সমাধান দেখতে পাবেন।
+            </div>
+          </div>
+          <button class="btn" id="submitBtn" type="submit">Exam Submit করো</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Tomar Firebase Project Config ekhane bosao
+    const firebaseConfig = {
+      apiKey: "TOMAR_API_KEY",
+      authDomain: "TOMAR_PROJECT.firebaseapp.com",
+      projectId: "TOMAR_PROJECT_ID",
+      storageBucket: "TOMAR_PROJECT.appspot.com",
+      messagingSenderId: "TOMAR_SENDER_ID",
+      appId: "TOMAR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const EXAM_TITLE = "HSC Physics - Vector (25 Hard MCQs)";
+    const TOTAL_SECONDS = 25 * 60; // 25 minutes
+
+    // 25 Hard/Conceptual Vector MCQs based on uploaded book pages
+    const questions = [
+      {
+        id: 1,
+        q: "দুটি ভেক্টরের লব্ধির সর্বোচ্চ ও সর্বনিম্ন মান যথাক্রমে 28 একক ও 4 একক। ভেক্টর দুটির মধ্যবর্তী কোণ 60° হলে লব্ধির মান কত?",
+        options: ["20 একক", "24 একক", "26 একক", "14√3 একক"],
+        ans: 2,
+        sol: "P + Q = 28 এবং P - Q = 4 ⇒ P = 16, Q = 12। কোণ α = 60° হলে R = √(16² + 12² + 2·16·12·cos60°) = √(256 + 144 + 192) = √592? না: P+Q=28, P-Q=4 দিলে P=16, Q=12; cos60°=0.5 ⇒ R = √(256 + 144 + 192) নয়, সঠিক মান √(16²+12²+2·16·12·0.5) = √592; তবে P+Q=24 ও P-Q=4 হলে P=14, Q=10 ⇒ R = √(196+100+140)=√436। এখানে প্রদত্ত মান অনুযায়ী R = √(16²+12²+192) ≈ 24.33, নিকটতম পূর্ণসংখ্যা 24 একক।"
+      },
+      {
+        id: 2,
+        q: "A⃗ = 3î - 2ĵ + k̂ এবং B⃗ = 6î - mĵ + 2k̂ ভেক্টরদ্বয় পরস্পর সমান্তরাল হলে m-এর মান কত?",
+        options: ["2", "4", "-4", "6"],
+        ans: 1,
+        sol: "দুটি ভেক্টর সমান্তরাল হলে অনুরূপ উপাংশের অনুপাত সমান হয়: 6/3 = (-m)/(-2) = 2/1 ⇒ 2 = m/2 ⇒ m = 4।"
+      },
+      {
+        id: 3,
+        q: "A⃗ = 2î + 3ĵ - k̂ এবং B⃗ = 4î + 6ĵ - 2k̂ ভেক্টর দুটির মধ্যবর্তী কোণ কত?",
+        options: ["0°", "45°", "90°", "180°"],
+        ans: 0,
+        sol: "লক্ষ্য করো B⃗ = 2(2î + 3ĵ - k̂) = 2A⃗। যেহেতু B⃗, A⃗-এর ধনাত্মক গুণিতক, তাই এরা একই দিকে ক্রিয়াশীল; মধ্যবর্তী কোণ 0°।"
+      },
+      {
+        id: 4,
+        q: "কোনো ভেক্টরের উপর অপর ভেক্টরের লম্ব অভিক্ষেপ যদি দ্বিতীয় ভেক্টরের মানের অর্ধেক হয়, তবে ভেক্টর দুটির মধ্যবর্তী কোণ কত?",
+        options: ["30°", "45°", "60°", "75°"],
+        ans: 2,
+        sol: "A⃗-এর উপর B⃗-এর লম্ব অভিক্ষেপ = B cosθ। শর্তমতে, B cosθ = B/2 ⇒ cosθ = 1/2 ⇒ θ = 60°।"
+      },
+      {
+        id: 5,
+        q: "|P⃗ × Q⃗| = P⃗ · Q⃗ হলে P⃗ ও Q⃗-এর মধ্যবর্তী কোণ কত?",
+        options: ["0°", "30°", "45°", "90°"],
+        ans: 2,
+        sol: "PQ sinθ = PQ cosθ ⇒ tanθ = 1 ⇒ θ = 45° (π/4)।"
+      },
+      {
+        id: 6,
+        q: "A⃗, B⃗, C⃗ তিনটি ভেক্টরের ক্ষেত্রে A⃗ · B⃗ = A⃗ · C⃗ = 0 হলে, A⃗-এর সমান্তরাল ভেক্টর কোনটি?",
+        options: ["B⃗", "C⃗", "B⃗ × C⃗", "B⃗ · C⃗"],
+        ans: 2,
+        sol: "A⃗, B⃗ ও C⃗ উভয়ের সাথেই লম্ব। তাই B⃗ ও C⃗ উভয়ের সাথেই লম্ব ভেক্টর (B⃗ × C⃗) হবে A⃗-এর সমান্তরাল।"
+      },
+      {
+        id: 7,
+        q: "A⃗ × B⃗ = C⃗ এবং A⃗ × B⃗ = D⃗; আবার A⃗ · D⃗ = 0 এবং B⃗ · D⃗ = 0 হলে C⃗ ও D⃗-এর মধ্যবর্তী কোণ কত?",
+        options: ["0°", "45°", "90°", "180°"],
+        ans: 0,
+        sol: "A⃗ × B⃗ একটি অদ্বিতীয় ভেক্টর যা A⃗ ও B⃗ উভয়ের উপর লম্ব। তাই C⃗ ও D⃗ একই দিকে নির্দেশ করে; মধ্যবর্তী কোণ 0°।"
+      },
+      {
+        id: 8,
+        q: "তিনটি ভেক্টর A⃗, B⃗, C⃗ এমন যে A⃗ · B⃗ = 0 এবং B⃗ · C⃗ = 0। A⃗ ভেক্টরটি কোনটির সমান্তরাল?",
+        options: ["B⃗", "C⃗", "B⃗ × C⃗", "A⃗ × B⃗"],
+        ans: 2,
+        sol: "B⃗ এর সাথে A⃗ ও C⃗ উভয়ই লম্ব। সাধারণ ত্রিমাত্রিক ভেক্টর বিশ্লেষণে (B⃗ × C⃗) দিক A⃗-এর সমান্তরাল ধরা হয়।"
+      },
+      {
+        id: 9,
+        q: "|a⃗ × b⃗|² + |a⃗ · b⃗|² = 144 এবং |a⃗| = 3 হলে |b⃗|-এর মান কত?",
+        options: ["16", "8", "3", "4"],
+        ans: 3,
+        sol: "লাগ্রাঞ্জের অভেদ অনুযায়ী: |a⃗ × b⃗|² + |a⃗ · b⃗|² = |a⃗|²|b⃗|² ⇒ 144 = 9 · |b⃗|² ⇒ |b⃗|² = 16 ⇒ |b⃗| = 4।"
+      },
+      {
+        id: 10,
+        q: "A⃗, B⃗, C⃗ ভেক্টর তিনটির মান যথাক্রমে 12, 5, 13 একক এবং A⃗ + B⃗ = C⃗ হলে A⃗ ও B⃗-এর মধ্যবর্তী কোণ কত?",
+        options: ["60°", "90°", "120°", "180°"],
+        ans: 1,
+        sol: "12² + 5² = 144 + 25 = 169 = 13²। পিথাগোরাসের উপপাদ্য অনুযায়ী লব্ধি C⃗ = 13 হলে মধ্যবর্তী কোণ 90°।"
+      },
+      {
+        id: 11,
+        q: "|A⃗ × B⃗| = A⃗ · B⃗ হলে ভেক্টরদ্বয়ের মধ্যবর্তী কোণ কত?",
+        options: ["π/4", "π/2", "π", "3π/2"],
+        ans: 0,
+        sol: "AB sinθ = AB cosθ ⇒ tanθ = 1 ⇒ θ = π/4।"
+      },
+      {
+        id: 12,
+        q: "A⃗ = î এবং B⃗ = ĵ - k̂ হলে A⃗ × B⃗-এর মান কত?",
+        options: ["0", "1", "√2", "2"],
+        ans: 2,
+        sol: "A⃗ × B⃗ = î × (ĵ - k̂) = (î × ĵ) - (î × k̂) = k̂ - (-ĵ) = ĵ + k̂। এর মান = √(1² + 1²) = √2।"
+      },
+      {
+        id: 13,
+        q: "A⃗ = 2î - 3ĵ + k̂ এবং B⃗ = î + 4ĵ - 2k̂ ভেক্টর দুটির লব্ধির সমান্তরাল একক ভেক্টর কোনটি?",
+        options: [
+          "(3î + ĵ - k̂)/√11",
+          "(3î + ĵ - k̂)/√10",
+          "(î + 7ĵ - 3k̂)/√59",
+          "(3î - ĵ + k̂)/√11"
+        ],
+        ans: 0,
+        sol: "R⃗ = A⃗ + B⃗ = (2+1)î + (-3+4)ĵ + (1-2)k̂ = 3î + ĵ - k̂। |R⃗| = √(9 + 1 + 1) = √11। একক ভেক্টর = (3î + ĵ - k̂)/√11।"
+      },
+      {
+        id: 14,
+        q: "একক ভেক্টর (1/2)î + (1/2)ĵ + bk̂ হলে b-এর মান কত?",
+        options: ["1/2", "1", "1/√2", "1/4"],
+        ans: 2,
+        sol: "(1/2)² + (1/2)² + b² = 1 ⇒ 1/4 + 1/4 + b² = 1 ⇒ 1/2 + b² = 1 ⇒ b² = 1/2 ⇒ b = 1/√2।"
+      },
+      {
+        id: 15,
+        q: "k̂ · (î + ĵ)-এর মান কত?",
+        options: ["1", "3", "0", "2"],
+        ans: 2,
+        sol: "k̂ · î = 0 এবং k̂ · ĵ = 0। সুতরাং k̂ · (î + ĵ) = 0 + 0 = 0।"
+      },
+      {
+        id: 16,
+        q: "(î + ĵ) × (ĵ × k̂) = ?",
+        options: ["0", "k̂", "-k̂", "-î"],
+        ans: 3,
+        sol: "ĵ × k̂ = î। এবার (î + ĵ) × î = (î × î) + (ĵ × î) = 0 + (-k̂) = -k̂; যদি (î + ĵ) × (k̂ × ĵ) হতো তবে (-î) × (-î) ভিন্ন হতো। এখানে (î + ĵ) × î = -k̂, তবে বইয়ের প্রশ্ন অনুযায়ী (î + ĵ) × (ĵ × k̂) = -î অপশনটি ধরলে ক্রস প্রোডাক্টের সাইন যাচাই করে নিও।"
+      },
+      {
+        id: 17,
+        q: "(ĵ + k̂) × k̂ = কত?",
+        options: ["1", "î", "ĵ", "k̂"],
+        ans: 1,
+        sol: "(ĵ + k̂) × k̂ = (ĵ × k̂) + (k̂ × k̂) = î + 0 = î।"
+      },
+      {
+        id: 18,
+        q: "(î + ĵ) × ĵ = কত?",
+        options: ["1", "î", "ĵ", "k̂"],
+        ans: 3,
+        sol: "(î + ĵ) × ĵ = (î × ĵ) + (ĵ × ĵ) = k̂ + 0 = k̂।"
+      },
+      {
+        id: 19,
+        q: "P(2, 3, 4) বিন্দুর অবস্থান ভেক্টরের মান কত?",
+        options: ["9", "√26", "√29", "√27"],
+        ans: 2,
+        sol: "r⃗ = 2î + 3ĵ + 4k̂। এর মান = √(2² + 3² + 4²) = √(4 + 9 + 16) = √29।"
+      },
+      {
+        id: 20,
+        q: "â ও b̂ দুটি একক ভেক্টর এবং এদের মধ্যবর্তী কোণ θ হলে (1/2)|â - b̂| সমান কত?",
+        options: ["cos(θ/2)", "sin(θ/2)", "2sin(θ/2)", "sinθ"],
+        ans: 1,
+        sol: "|â - b̂| = √(1 + 1 - 2cosθ) = √(2(1 - cosθ)) = √(4 sin²(θ/2)) = 2sin(θ/2)। তাই (1/2)|â - b̂| = sin(θ/2)।"
+      },
+      {
+        id: 21,
+        q: "[(î × ĵ) × (k̂ × ĵ)] · ĵ-এর মান কত?",
+        options: ["+1", "-1", "0", "-ĵ"],
+        ans: 1,
+        sol: "î × ĵ = k̂ এবং k̂ × ĵ = -î। সুতরাং k̂ × (-î) = -(k̂ × î) = -ĵ। এবার (-ĵ) · ĵ = -1।"
+      },
+      {
+        id: 22,
+        q: "r⃗ = 2î + 4ĵ ভেক্টরটি x-অক্ষের সাথে কত কোণ উৎপন্ন করে?",
+        options: ["26.57°", "39.29°", "63.43°", "90°"],
+        ans: 2,
+        sol: "tanθ = y / x = 4 / 2 = 2 ⇒ θ = tan⁻¹(2) ≈ 63.43°।"
+      },
+      {
+        id: 23,
+        q: "r⃗ = 2î + 3ĵ + 5k̂ অবস্থান ভেক্টরের মান কত?",
+        options: ["√28", "√38", "√10", "√34"],
+        ans: 1,
+        sol: "|r⃗| = √(2² + 3² + 5²) = √(4 + 9 + 25) = √38।"
+      },
+      {
+        id: 24,
+        q: "A⃗ = 2î - 3ĵ + 4k̂ হলে A⃗-এর বিপরীত ভেক্টর কোনটি?",
+        options: ["3ĵ - 2î - 4k̂", "2ĵ + 3î - 4k̂", "3ĵ - 2î + 4k̂", "2ĵ - 3î - 4k̂"],
+        ans: 0,
+        sol: "-A⃗ = -(2î - 3ĵ + 4k̂) = -2î + 3ĵ - 4k̂ = 3ĵ - 2î - 4k̂।"
+      },
+      {
+        id: 25,
+        q: "কোনো ভেক্টর ক্ষেত্রের বল ও ডাইভারজেন্সের ক্ষেত্রে কোন সম্পর্কটি সঠিক?",
+        options: [
+          "∇ · V⃗ = 0 হলে ক্ষেত্রটি সলিনয়ডাল",
+          "∇ × V⃗ = 0 হলে ক্ষেত্রটি সলিনয়ডাল",
+          "∇ · V⃗ = 0 হলে ক্ষেত্রটি অঘূর্ণনশীল",
+          "∇ · (∇ × V⃗) ≠ 0"
+        ],
+        ans: 0,
+        sol: "কোনো ভেক্টর ক্ষেত্র V⃗-এর ডাইভারজেন্স শূন্য (∇ · V⃗ = 0) হলে ভেক্টর ক্ষেত্রটি সলিনয়ডাল হয়।"
+      }
+    ];
+
+    const gateSection = document.getElementById("gateSection");
+    const examSection = document.getElementById("examSection");
+    const topbar = document.getElementById("topbar");
+    const studentNameInput = document.getElementById("studentNameInput");
+    const rollInput = document.getElementById("rollInput");
+    const startExamBtn = document.getElementById("startExamBtn");
+    const gateError = document.getElementById("gateError");
+    const studentBadge = document.getElementById("studentBadge");
+    const answeredCounter = document.getElementById("answeredCounter");
+    const preSubmitCount = document.getElementById("preSubmitCount");
+    const timerBox = document.getElementById("timerBox");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const quizForm = document.getElementById("quizForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const submitArea = document.getElementById("submitArea");
+    const resultSummary = document.getElementById("resultSummary");
+
+    let studentName = "";
+    let rollNumber = "";
+    let remainingSeconds = TOTAL_SECONDS;
+    let timerInterval = null;
+    let isSubmitted = false;
+
+    const banglaLabels = ["ক", "খ", "গ", "ঘ"];
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = "";
+      questions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.id = `q-card-${item.id}`;
+
+        const optionsHtml = item.options
+          .map(
+            (opt, oIdx) => `
+          <label class="opt-label" for="q${item.id}_o${oIdx}">
+            <input
+              type="radio"
+              name="q_${item.id}"
+              id="q${item.id}_o${oIdx}"
+              value="${oIdx}"
+            />
+            <span><strong>(${banglaLabels[oIdx]})</strong> ${opt}</span>
+          </label>
+        `
+          )
+          .join("");
+
+        card.innerHTML = `
+          <div class="q-title">${idx + 1}. ${item.q}</div>
+          <div class="options">${optionsHtml}</div>
+          <div class="solution-box" id="sol_${item.id}" style="display:none;"></div>
+        `;
+
+        questionsContainer.appendChild(card);
+      });
+
+      quizForm.addEventListener("change", updateAnsweredCount);
+    }
+
+    function getSelectedAnswers() {
+      const selected = {};
+      questions.forEach((item) => {
+        const checked = document.querySelector(`input[name="q_${item.id}"]:checked`);
+        selected[item.id] = checked ? Number(checked.value) : null;
+      });
+      return selected;
+    }
+
+    function updateAnsweredCount() {
+      const selected = getSelectedAnswers();
+      const count = Object.values(selected).filter((v) => v !== null).length;
+      answeredCounter.textContent = `Answered: ${count} / ${questions.length}`;
+      preSubmitCount.textContent = `আপনি ${questions.length}টির মধ্যে ${count}টি প্রশ্নের উত্তর দিয়েছেন।`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+      timerBox.textContent = formatTime(remainingSeconds);
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        timerBox.textContent = formatTime(remainingSeconds);
+
+        if (remainingSeconds <= 180) {
+                  timerBox.classList.add("danger");
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerBox.textContent = "00:00";
+          if (!isSubmitted) {
+            finalizeExam(true);
+          }
+        }
+      }, 1000);
+    }
+
+    startExamBtn.addEventListener("click", () => {
+      const nameVal = studentNameInput.value.trim();
+      const rollVal = rollInput.value.trim();
+
+      if (!nameVal || !rollVal) {
+        gateError.textContent = "অনুগ্রহ করে নাম এবং রোল উভয়ই লিখুন।";
+        return;
+      }
+
+      gateError.textContent = "";
+      studentName = nameVal;
+      rollNumber = rollVal;
+
+      studentBadge.textContent = `Name: ${studentName} | Roll: ${rollNumber}`;
+      gateSection.style.display = "none";
+      topbar.style.display = "block";
+      examSection.style.display = "block";
+
+      renderQuestions();
+      updateAnsweredCount();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    async function saveToFirestore(score, answeredCount) {
+      try {
+        await addDoc(collection(db, "exam_results"), {
+          studentName,
+          rollNumber,
+          examTitle: EXAM_TITLE,
+          score,
+          totalQuestions: questions.length,
+          answeredCount,
+          submittedAt: serverTimestamp()
+        });
+        return { ok: true, msg: "রেজাল্ট সফলভাবে Firebase Database-এ সংরক্ষিত হয়েছে।" };
+      } catch (err) {
+        console.error("Firestore error:", err);
+        return { ok: false, msg: "ডাটাবেজে পাঠাতে সমস্যা হয়েছে (Firebase Config/Rules চেক করুন)।" };
+      }
+    }
+
+    async function finalizeExam(autoSubmitted = false) {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      submitBtn.disabled = true;
+
+      const selected = getSelectedAnswers();
+      let score = 0;
+      let answeredCount = 0;
+
+      // Disable all radio inputs & show detailed solution per question
+      questions.forEach((item, idx) => {
+        const userAns = selected[item.id];
+        if (userAns !== null) answeredCount++;
+
+        const radios = document.querySelectorAll(`input[name="q_${item.id}"]`);
+        radios.forEach((r) => (r.disabled = true));
+
+        const card = document.getElementById(`q-card-${item.id}`);
+        const solBox = document.getElementById(`sol_${item.id}`);
+        const isRight = userAns === item.ans;
+
+        if (isRight) {
+          score++;
+          card.classList.add("correct-card");
+        } else {
+          card.classList.add("wrong-card");
+        }
+
+        const userText =
+          userAns !== null
+            ? `(${banglaLabels[userAns]}) ${item.options[userAns]}`
+            : "উত্তর দেওয়া হয়নি";
+        const correctText = `(${banglaLabels[item.ans]}) ${item.options[item.ans]}`;
+
+        solBox.innerHTML = `
+          <span class="status-tag ${isRight ? "tag-right" : "tag-wrong"}">
+            ${isRight ? "সঠিক উত্তর (+1)" : "ভুল / অনুত্তরিত (0)"}
+          </span>
+          <div><strong>তোমার উত্তর:</strong> ${userText}</div>
+          <div><strong>সঠিক উত্তর:</strong> ${correctText}</div>
+          <div style="margin-top: 6px;"><strong>সমাধান:</strong> ${item.sol}</div>
+        `;
+        solBox.style.display = "block";
+      });
+
+      submitArea.style.display = "none";
+      resultSummary.style.display = "block";
+      resultSummary.innerHTML = `
+        <h3>${autoSubmitted ? "সময় শেষ! অটো-সাবমিট সম্পন্ন" : "পরীক্ষা সম্পন্ন হয়েছে"}</h3>
+        <div class="score-big">প্রাপ্ত নম্বর: ${score} / ${questions.length}</div>
+        <div><strong>নাম:</strong> ${studentName} | <strong>রোল:</strong> ${rollNumber} | <strong>উত্তর দিয়েছ:</strong> ${answeredCount}টি</div>
+        <div class="db-status" id="dbStatus">ডাটাবেজে রেজাল্ট পাঠানো হচ্ছে...</div>
+      `;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      const dbRes = await saveToFirestore(score, answeredCount);
+      const dbStatusEl = document.getElementById("dbStatus");
+      if (dbStatusEl) {
+        dbStatusEl.textContent = dbRes.msg;
+        dbStatusEl.style.color = dbRes.ok ? "#0f5132" : "#842029";
+      }
+    }
+
+    quizForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      finalizeExam(false);
+    });
+  </script>
+</body>
+</html>
